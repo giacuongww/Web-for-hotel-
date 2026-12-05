@@ -292,3 +292,302 @@ address{font-style:normal;line-height:1.6}
 .floating-contact .actions{gap:6px;flex-direction:column;align-items:stretch}
 .floating-contact .actions :is(.button,.secondary-button){font-size:12px;padding:8px 12px;min-height:39px}
 @media(max-width:1050px){.floating-contact{position:static;padding:0 18px 24px}.floating-contact .actions{flex-direction:row}}
+
+/* Public typography and interaction refinements. */
+main h1, main h2, main h3{font-weight:500}
+main h1{line-height:1.14;letter-spacing:-.038em}
+main h2{font-size:clamp(29px,3.7vw,52px);line-height:1.22;letter-spacing:-.024em}
+main h3{line-height:1.3;letter-spacing:-.014em}
+main p,main address{line-height:1.75}
+:root[lang="zh-CN"] main :is(h1,h2,h3){letter-spacing:0;line-height:1.32}
+:root[lang="zh-CN"] .editorial-gallery span{font-family:inherit}
+.hero h1{font-size:clamp(43px,5.8vw,84px);line-height:1.13;text-wrap:balance}
+.hero p{max-width:46ch;margin-block:16px 22px}
+.actions{gap:10px 14px}
+.card-copy .actions .text-link{margin-top:0}
+:is(.button,.secondary-button,.hero-secondary){vertical-align:middle;text-align:center;line-height:1.35;min-height:46px;padding-block:11px}
+:is(.button,.secondary-button,.hero-secondary):active:not(:disabled){transform:translateY(1px)}
+.secondary-button:hover:not(:disabled){border-color:var(--deep-red);color:var(--deep-red)}
+.hero-secondary:hover{background:#ffffff26;text-decoration:none}
+:is(.button,.secondary-button,.hero-secondary):focus-visible{outline-offset:3px}
+.hero-slides{position:absolute;inset:0;z-index:-2;touch-action:pan-y}
+.hero-slides .hero-image{z-index:auto;opacity:0;pointer-events:none}
+.hero-slides .hero-image[data-current="true"]{opacity:1}
+.hero::after{pointer-events:none}
+.hero-inner{pointer-events:none}
+.hero-copy{pointer-events:auto}
+@media(prefers-reduced-motion:no-preference){
+  :is(.button,.secondary-button,.hero-secondary){transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .16s ease}
+  .hero-slides .hero-image{transition:opacity .85s ease-in-out}
+  @supports(animation-timeline:view()){
+    :is(.about-inner,.destination,.editorial-stories,.cards,.editorial-gallery) img{
+      animation:editorial-image-in linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 38%;
+    }
+    @keyframes editorial-image-in{from{opacity:.7;translate:0 9px}to{opacity:1;translate:0 0}}
+  }
+}
+@media(max-width:760px){
+  .hero h1{font-size:clamp(36px,9vw,58px)}
+  .hero-inner{padding-bottom:93px}
+  .hero .actions{gap:8px}
+}
+
+/* Image push uses two panels positioned edge to edge in a stable frame. */
+.push-stage{position:relative;overflow:hidden;--push-distance:100%;--push-out-distance:-100%}
+.push-stage[data-direction="back"]{--push-distance:-100%;--push-out-distance:100%}
+.push-stage>.push-out{position:absolute;inset:0;visibility:hidden}
+.hero-slides .push-stage,.hero-slides .push-stage>div{width:100%;height:100%}
+.hero-slides .hero-image{opacity:1;transition:none}
+.hero-slides img[hidden]{display:none}
+.service-push,.room-push{aspect-ratio:3/2}
+:is(.service-push,.room-push) img{height:100%;width:100%;aspect-ratio:3/2}
+@media(prefers-reduced-motion:no-preference){
+  .push-stage>.push-in{animation:image-push-in 950ms cubic-bezier(.65,0,.35,1) both}
+  .push-stage>.push-out{animation:image-push-out 950ms cubic-bezier(.65,0,.35,1) both}
+  @keyframes image-push-in{from{transform:translateX(var(--push-distance))}to{transform:translateX(0)}}
+  @keyframes image-push-out{from{visibility:visible;transform:translateX(0)}to{visibility:hidden;transform:translateX(var(--push-out-distance))}}
+  .cards article img{transition:scale 260ms ease}
+  .cards article:hover img{scale:1.02}
+}
+.hotel-hero .hero-copy{margin-inline:auto;text-align:center}
+.hotel-hero .hero-copy>:is(p,.actions){margin-inline:auto;justify-content:center}
+.hotel-hero .hero-inner{padding-bottom:96px}
+.hotel-promo{min-height:clamp(400px,58svh,650px);align-items:center}
+.hotel-promo .hero-inner{padding-block:65px 105px}
+.hotel-promo .hero-copy{width:fit-content;padding:clamp(22px,4vw,46px);background:var(--deep-red)}
+.hotel-promo h2{margin:0 0 16px}
+.about-home .about-inner{grid-template-columns:1fr 1.25fr}
+.about-home .about-inner>img{order:1}
+.hotel-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:center;padding-block:42px}
+.hotel-highlights>div{display:grid;justify-items:center;gap:12px}
+.hotel-highlights svg{color:var(--deep-red)}
+.home-rooms .cards article:nth-child(2){margin-top:0}
+.home-rooms .cards img{aspect-ratio:4/3}
+.review-layout{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:22px;align-items:start}
+.review-layout>img{aspect-ratio:4/3}
+.hotel-footer{background-position:center;background-size:cover;color:white}
+.hotel-footer :is(p,.footer-copyright,.brand small){color:white}
+main :is(.button,.secondary-button,.hero-secondary):active:not(:disabled){transform:scale(.975)}
+.article-page .cards h3{margin-block:12px}
+@media(max-width:1024px){.home-rooms .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .about-home .about-inner,.home-rooms .cards,.review-layout{grid-template-columns:1fr}
+  .hotel-highlights{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hotel-hero .hero-inner{padding-bottom:92px}
+}
+.room-lightbox-frame{touch-action:pan-y}
+.lightbox-push img{height:min(65svh,660px);object-fit:contain}
+.footer-map{border:0;width:100%;height:clamp(180px,23vw,280px);margin:0 0 20px}
+.news-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:1250px) and (prefers-reduced-motion:no-preference){
+  .site-header nav{opacity:0;translate:0 -5px;transition:opacity 240ms,translate 240ms,display 240ms allow-discrete}
+  .site-header nav.menu-open{opacity:1;translate:0 0}
+  @starting-style{.site-header nav.menu-open{opacity:0;translate:0 -5px}}
+}
+.push-stage[tabindex="0"]{touch-action:pan-y}
+
+/* The original hotel photos remain available in the lightbox. */
+.photo-treatment{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:3/2;background:var(--cream)}
+.photo-treatment img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:none!important;scale:1!important}
+.photo-treatment--pair .photo-treatment-main{width:64%}
+.photo-treatment--pair .photo-treatment-extra{left:auto;width:36%;border-left:4px solid var(--cream)}
+.photo-treatment--glass .photo-treatment-back{filter:blur(12px) brightness(.48);transform:scale(1.12)}
+.photo-treatment--glass .photo-treatment-main{inset:8% auto auto 7%;width:76%;height:75%;border:1px solid #fff9}
+.about-home .about-inner>.photo-treatment{order:1}
+.about-inner>.photo-treatment{aspect-ratio:5/4}
+.destination>.photo-treatment{aspect-ratio:4/3}
+.room-push .photo-treatment,.service-push .photo-treatment{height:100%;aspect-ratio:3/2}
+@media(prefers-reduced-motion:no-preference){
+  .photo-treatment .photo-treatment-main{transition:transform .55s ease}
+  :is(.cards article,.gallery-main,.editorial-stories article):hover .photo-treatment-main{transform:scale(1.025)}
+}
+@media(min-width:761px){.editorial-stories article:nth-child(even)>.photo-treatment{order:1}}
+.room-cover{overflow:hidden;aspect-ratio:4/3;background:var(--cream)}
+.room-cover img{width:100%;height:100%;object-fit:cover}
+.gallery-controls{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+  .room-cover img{transition:scale .55s ease}
+  .cards article:hover .room-cover img{scale:1.025}
+}
+
+/* Portrait facade and ivory editorial room cards. */
+.hotel-hero{background:#f5f3f0;align-items:center;min-height: min(850px, 96svh)}
+.hotel-hero::after{content:none}
+.hotel-hero .hero-slides{inset:96px 0 30px 49%;z-index:0}
+.hero-photo-frame{position:relative;width:100%;height:100%;overflow:hidden}
+.hotel-hero .hero-photo-frame{height:100%;width:min(86%,440px);margin:auto;background:#ece4d8}
+.hotel-hero .hero-photo-frame--facade{width:auto;max-width:86%;aspect-ratio:585/900}
+.hotel-hero .hero-photo-frame--facade .hero-image{
+  width:273.504%;height:auto;max-width:none;inset:-3.111% auto auto -79.487%;
+  object-fit:initial
+}
+.hotel-hero .hero-inner{position:relative;padding-block:128px 70px}
+.hotel-hero .hero-copy{color:var(--ink);text-align:left;margin:0;width:47%;max-width:570px}
+.hotel-hero .hero-copy p{color:var(--muted);margin-inline:0}
+.hotel-hero .hero-copy .actions{justify-content:flex-start}
+.hotel-hero .eyebrow,.hotel-hero .hero-secondary{color:var(--deep-red)}
+.hotel-hero .hero-secondary{border-color:var(--deep-red)}
+.hotel-hero h1{text-wrap:balance;font-size:clamp(39px,5.2vw,78px)}
+.editorial-room-card{background:#f9f4ec}
+.editorial-room-card .card-copy{padding:20px 16px 24px}
+.room-cover--paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.room-cover--paired img{min-width:0;min-height:0}
+.room-cover--single img{object-position:50% 58%}
+@media(max-width:760px){
+  .hotel-hero{display:grid;min-height:auto;padding-top:82px}
+  .hotel-hero .hero-slides{position:relative;inset:auto;height:clamp(300px,61svh,520px);min-width:0}
+  .hotel-hero .hero-photo-frame{width:min(82%,400px)}
+  .hotel-hero .hero-inner{padding-block:25px 42px}
+  .hotel-hero .hero-copy{width:100%;max-width:100%}
+  .hotel-hero h1{font-size:clamp(35px,9vw,57px)}
+}
+
+/* Warm editorial treatment on public hotel photos. */
+.editorial-photo{position:relative;isolation:isolate}
+.editorial-photo::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  z-index:1;
+  background:radial-gradient(ellipse at center,#25150d73,transparent 76%),linear-gradient(0deg,#21130d70,transparent 84%)
+}
+.editorial-gallery .photo-treatment{display:block}
+.editorial-gallery .photo-treatment img{height:100%}
+.hotel-gallery.compact .photo-treatment{aspect-ratio:21/9}
+.hotel-gallery.compact .photo-treatment img{height:100%}
+@media(max-width:760px){.hotel-gallery.compact .photo-treatment{aspect-ratio:4/3}}
+.editorial-gallery .photo-treatment{padding:0}
+.article-page .photo-treatment{max-height:540px}
+
+.editorial-photo::before{
+  content:"";position:absolute;z-index:2;inset:7px;border:1px solid #fff3dd54;pointer-events:none
+}
+.editorial-photo-title{
+  position:absolute;z-index:3;inset:0;display:grid;align-content:center;justify-items:center;
+  color:#fff8ed;text-align:center;padding:12%;font:500 clamp(19px,2.4vw,36px)/1.15 var(--heading);
+  text-wrap:balance;text-shadow:0 2px 10px #1f120c
+}
+.editorial-photo-title::after{content:"";width:22px;height:2px;margin-top:10px;background:var(--accent)}
+.about-inner .editorial-photo-title{font-size:clamp(27px,4.2vw,60px)}
+.editorial-gallery .photo-treatment .editorial-photo-title{display:grid;padding:12%;font:500 clamp(18px,2.6vw,36px)/1.15 var(--heading);color:#fff8ed;text-align:center}
+
+/* Full-bleed homepage slideshow with text over the photography. */
+.hotel-hero{display:grid;align-items:center;min-height:clamp(580px,92svh,900px);padding-top:0;background:var(--ink)}
+.hotel-hero .hero-slides{position:absolute;inset:0;height:100%;z-index:-2}
+.hotel-hero .hero-photo-frame,.hotel-hero .hero-photo-frame--facade{
+  width:100%;max-width:none;height:100%;aspect-ratio:auto;margin:0
+}
+.hotel-hero .hero-photo-frame--facade .hero-image{
+  inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 48%;transform:scale(1.32)
+}
+.hotel-hero .hero-photo-frame .hero-image{object-position:center 54%}
+.hotel-hero::after{
+  content:"";background:radial-gradient(ellipse at 50% 58%,#21140eb8,transparent 77%),
+    linear-gradient(0deg,#21140e8a,transparent 65%)
+}
+.hotel-hero .hero-inner{padding-block:124px 62px}
+.hotel-hero .hero-copy{width:min(100%,760px);max-width:none;margin-inline:auto;text-align:center;color:#fff8ed}
+.hotel-hero .hero-copy p{color:#fff8ed;margin-inline:auto}
+.hotel-hero .hero-copy .actions{justify-content:center}
+.hotel-hero .eyebrow{color:#ffddcd}
+.hotel-hero .hero-secondary{color:#fff8ed;border-color:#fff8ed}
+@media(max-width:760px){
+  .hotel-hero{min-height:clamp(540px,86svh,760px)}
+  .hotel-hero .hero-inner{padding-block:110px 50px}
+  .hotel-hero .hero-photo-frame--facade .hero-image{transform:none}
+}
+
+/* Champagne, ivory and charcoal for the homepage. */
+.home-editorial{
+  --cream:#f4f0e7;
+  --accent:#dbc38e;
+  --deep-red:#795a2f;
+  --line:#e1d9ca;
+  --champagne:#ddc291;
+}
+.home-editorial .button{background:var(--champagne);color:#2a2117}
+.home-editorial .button:hover{background:#eddbb5;color:#2a2117}
+.home-editorial .hero-copy .eyebrow{color:#efdbac}
+.home-editorial .hotel-hero::after{
+  background:linear-gradient(0deg,#18140fcc,#18140f4d 80%),
+    radial-gradient(ellipse at center,#18140f88,transparent 75%)
+}
+.home-editorial .about-home .about-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0}
+.home-editorial .about-inner>div{position:relative;z-index:1;background:#fff;padding:clamp(24px,5vw,65px);margin-right:-7%}
+.home-editorial .about-inner>.photo-treatment{aspect-ratio:4/3}
+.home-amenities{text-align:center}
+.home-amenities .hotel-highlights{gap:clamp(16px,4vw,54px);padding-block:32px 0}
+.home-amenities .hotel-highlights>div{padding:12px}
+.home-editorial .hotel-promo,.home-stay{background-size:cover;background-position:center;color:#fffaf0}
+.home-editorial .hotel-promo{padding-block:clamp(40px,6vw,84px);text-align:center}
+.home-editorial .hotel-promo h2{margin:0 16px 25px;color:#efdbac}
+.promo-stage{position:relative;isolation:isolate;overflow:hidden;width:min(820px,calc(100% - 40px));aspect-ratio:16/9}
+.promo-stage .hero-slides{z-index:0}
+.promo-stage .hero-image{object-position:center 57%}
+.promo-stage .editorial-photo::after{background:linear-gradient(0deg,#593f237d,transparent 54%)}
+.promo-stage .promo-link{position:absolute;z-index:1;left:clamp(12px,4vw,42px);bottom:clamp(12px,4vw,36px)}
+.home-room-band,.home-news{background:var(--cream)}
+.home-editorial .home-rooms>h2,.home-editorial .home-rooms>.eyebrow,.home-news h2{text-align:center;justify-content:center}
+.home-editorial .home-rooms>.eyebrow{display:flex}
+.home-editorial .editorial-room-card{background:#fff}
+.home-editorial .all-rooms{display:table;margin-inline:auto}
+.home-editorial .home-contact{border:0;padding:0}
+.home-stay-inner{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:clamp(28px,7vw,96px)}
+.home-stay-inner address{color:inherit}
+.home-search-panel{min-width:0;background:#fffaf0;padding:clamp(18px,4vw,44px);color:var(--ink)}
+.home-search-panel h2{font-size:clamp(23px,3vw,34px);margin-bottom:18px}
+.home-search-panel .booking{width:100%;margin:0;padding:0;border:0;background:transparent}
+.home-search-panel .booking form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-search-panel .booking button{grid-column:1/-1}
+@media(max-width:760px){
+  .home-editorial .about-home .about-inner,.home-stay-inner{grid-template-columns:minmax(0,1fr)}
+  .home-editorial .about-inner>div{margin:0}
+  .home-editorial .about-inner>.photo-treatment{order:-1}
+  .promo-stage{aspect-ratio:4/3}
+}
+
+.home-reviews{align-items:center;gap:clamp(22px,5vw,70px);margin-top:0}
+.home-reviews>.photo-treatment{aspect-ratio:4/3}
+.home-reviews>div>p,.home-news h2+p{margin-top:14px}
+.home-reviews .review-carousel{margin-top:20px}
+.home-news .article-page{text-align:center}
+.home-news .cards{text-align:start}
+#root>div:has(.home-editorial)>.hotel-footer{display:flex;flex-direction:column}
+#root>div:has(.home-editorial) .footer-map-panel{order:1;width:100%}
+#root>div:has(.home-editorial) .footer-map{display:block;margin:0}
+
+.home-news-previews article{background:#fff}
+.home-news-previews .photo-treatment{aspect-ratio:3/2}
+.preview-copy{padding:18px}
+.preview-copy h3{margin-block:8px}
+.preview-label{color:#795a2f;font-size:.75rem;font-weight:700}
+.review-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.review-previews .review-entry{background:var(--cream);padding:14px}
+.review-previews p{margin-block:8px 0}
+@media(max-width:1100px){.review-previews{grid-template-columns:1fr}}
+
+/* Homepage review spread and news cards. */
+.home-reviews{position:relative;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0}
+.home-reviews>.photo-treatment{aspect-ratio:5/4}
+.home-reviews>div{min-width:0;position:relative;z-index:3;padding-left:clamp(20px,4vw,58px)}
+.home-reviews:has(.review-previews) h2{text-align:center;text-wrap:balance}
+.review-previews{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.2vw,18px);margin:24px 0 0 clamp(-100px,-7vw,-50px)}
+.review-previews .review-entry{display:grid;align-content:start;background:#fbf8f1;border:1px solid #e9dfce;padding:clamp(13px,1.6vw,23px);border-radius:6px}
+.review-previews p{font-size:.88rem;line-height:1.6}
+.home-news .article-page{padding-block:clamp(42px,6vw,90px)}
+.home-news-previews{gap:clamp(12px,2vw,26px);margin-top:24px}
+.home-news-previews article{position:relative;background:#fff}
+.home-news-previews .photo-treatment{display:block;aspect-ratio:16/10}
+.home-news-previews .preview-copy{position:relative;padding:24px 16px 18px}
+.home-news-previews .preview-label{position:absolute;right:9px;top:0;transform:translateY(-50%);z-index:3;background:var(--champagne);color:#332717;padding:4px 8px}
+.home-news-previews h3{margin:0 0 6px}
+.home-news-previews p{margin:0;font-size:.88rem;line-height:1.6}
+@media(max-width:900px){
+  .home-reviews{grid-template-columns:minmax(0,1fr);gap:20px}
+  .home-reviews>.photo-treatment{aspect-ratio:2/1}
+  .home-reviews>div{padding-left:0}
+  .review-previews{margin:18px 0 0}
+}
+@media(max-width:600px){
+  .review-previews{grid-template-columns:minmax(0,1fr)}
+}

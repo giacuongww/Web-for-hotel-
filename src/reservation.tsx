@@ -1,3 +1,4 @@
+import { PhotoTreatment } from './photo-treatment';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from './i18n';
@@ -215,7 +216,7 @@ export function Reservation({ initialRoom }: { initialRoom: Room }) {
         </div>}
       </div>
       <aside className="summary">
-        <img src={roomPhoto(room)} alt={room.cover ? t(room.cover.altVi,room.cover.altZh) || name : name} width="720" height="480" />
+        <PhotoTreatment src={roomPhoto(room)} alt={room.cover ? t(room.cover.altVi,room.cover.altZh) || name : name} />
         <div className="card-copy">
           <h2>{name}</h2>
           <p>{t('Tối đa', '每间最多')} {room.capacity} {t('khách mỗi phòng', '位客人')}</p>

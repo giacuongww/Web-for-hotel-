@@ -1,3 +1,5 @@
+import { useImageAutoplay } from './use-image-autoplay';
+import { PhotoTreatment } from './photo-treatment';
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
@@ -14,6 +16,9 @@ import { LanguageProvider, useLanguage } from './i18n';
 import { amenities, money, photo } from './rooms';
 import { PublicDataProvider, usePublicData } from './public-data';
 import { backend } from './backend';
+import { BedDouble, Car, Presentation, Utensils } from 'lucide-react';
+import { PushStage } from './push-stage';
+import { HeroSlideshow } from './hero-slideshow';
 import { HotelGallery, Location, News, SiteSearch } from './discovery';
 import { Reviews, LookupBooking } from './public-reviews';
 const Admin = lazy(() => import('./admin'));
@@ -21,7 +26,6 @@ import { Catalog, RoomCards, RoomDetail } from './catalog';
 import { Reservation, StaySearch } from './reservation';
 import { nights, type Stay } from './stay';
 
-const featuredIds = ['king-with-windows','suite-balcony-city-view','luxury-family'];
 const links = [
   ['/', 'Trang chủ', '首页'], ['/about', 'Giới thiệu', '酒店介绍'], ['/location', 'Vị trí', '位置'],
   ['/rooms', 'Phòng nghỉ', '客房'], ['/services', 'Tiện ích', '酒店服务'], ['/gallery', 'Thư viện', '相册'],
@@ -116,19 +120,25 @@ function QuickContact() {
 function Footer() {
   const {hotel} = usePublicData();
   const { t } = useLanguage();
-  return <footer><div className="wrap footer-inner">
+  return <footer className="hotel-footer" style={{backgroundImage: 'linear-gradient(#242424e8, #242424f5), url('+photo('hero')+')'}}><div className="wrap footer-inner">
     <div><Brand /><p>{t('Khách sạn '+hotel.roomCount+' phòng tại TP. Hồ Chí Minh.', '位于胡志明市的酒店，共有 '+hotel.roomCount+' 间客房。')}</p><StayTimes /></div>
     <nav aria-label={t('Điều hướng chân trang', '页脚导航')}>{links.map(([to, vi, zh]) => <Link key={to} to={to}>{t(vi, zh)}</Link>)}</nav>
     <div className="footer-contact"><Address /><a href={'tel:' + hotel.phone}>{hotel.phone}</a>
-      <a href={'mailto:' + hotel.email}>{hotel.email}</a><a href={hotel.zalo}>Zalo</a></div>
+      <a href={'mailto:' + hotel.email}>{hotel.email}</a><a href={hotel.zalo}>Zalo</a>{hotel.facebook && <a href={hotel.facebook}>Facebook</a>}
+      <Link to="/contact">{t('Liên hệ khách sạn','联系酒店')} ↗</Link>
+      <a href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(hotel.address)}>Google Maps ↗</a></div>
+  </div><div className="wrap footer-map-panel">
+    <iframe className="footer-map" title={t('Bản đồ vị trí Hoa Phủ','华府酒店地图')} loading="lazy" referrerPolicy="no-referrer"
+      src={'https://maps.google.com/maps?q='+encodeURIComponent(hotel.address)+'&output=embed'} />
   </div><div className="wrap footer-copyright">© {t('Hoa Phủ Hotel', '华府酒店')}</div></footer>;
 }
 
 function About({ standalone = false }: { standalone?: boolean }) {
   const {hotel,pages} = usePublicData();
   const { t } = useLanguage();
-  return <section className="about editorial-reveal" id="gioi-thieu"><div className="wrap section about-inner">
-    <img src={photo('lobby')} alt={t('Sảnh lễ tân khách sạn Hoa Phủ', '华府酒店大堂')} loading="lazy" width="960" height="640" />
+  return <section className={'about editorial-reveal'+(standalone?'':' about-home')} id="gioi-thieu"><div className="wrap section about-inner">
+    <PhotoTreatment src={photo('lobby')} alt={t('Sảnh lễ tân khách sạn Hoa Phủ','华府酒店大堂')}
+      caption={t('Hoa Phủ Hotel','华府酒店')} />
     <div>
       {standalone ? <h1>{pages.find(p=>p.slug==='gioi-thieu') ? t(pages.find(p=>p.slug==='gioi-thieu')!.title_vi,pages.find(p=>p.slug==='gioi-thieu')!.title_zh) : t('Giới thiệu Hoa Phủ Hotel', '华府酒店介绍')}</h1> : <>
         <span className="eyebrow">{t('Về Hoa Phủ', '关于华府酒店')}</span>
@@ -140,8 +150,8 @@ function About({ standalone = false }: { standalone?: boolean }) {
       <div className="actions"><Link className="text-link" to="/phong-nghi">{t('Khám phá phòng', '探索客房')} ↗</Link><BookingLink /></div>
     </div>
     {standalone && <>
-      <img src={photo('hero')} alt={t('Mặt tiền khách sạn Hoa Phủ', '华府酒店外观')} loading="lazy" width="960" height="640" />
-      <img src={photo('lobby-entry')} alt={t('Không gian sảnh Hoa Phủ', '华府酒店大堂空间')} loading="lazy" width="960" height="640" />
+      <PhotoTreatment src={photo('hero')} alt={t('Mặt tiền khách sạn Hoa Phủ','华府酒店外观')} />
+      <PhotoTreatment src={photo('lobby-entry')} alt={t('Không gian sảnh Hoa Phủ','华府酒店大堂空间')} />
     </>}
   </div></section>;
 }
@@ -150,13 +160,22 @@ function Services({ standalone = false }: { standalone?: boolean }) {
   const { t } = useLanguage();
   const {hash}=useLocation();
   const [service,setService]=useState(0);
+  const [serviceDirection,setServiceDirection]=useState<number>();
+  const moveService=(delta:number)=>{setServiceDirection(delta);setService(index=>(index+delta+services.length)%services.length);};
+  const autoplay=useImageAutoplay(()=>moveService(1),standalone);
   const linked=services.findIndex(([id])=>'#'+id===hash);
   useEffect(()=>{if(linked>=0)setService(linked);},[linked]);
-  return <section className={standalone ? "wrap section" : "wrap section home-services"} id="tien-ich">
+  return <section className={standalone ? "wrap section" : "wrap section home-services"} id="tien-ich" onMouseEnter={()=>autoplay.setHovered(true)} onMouseLeave={()=>autoplay.setHovered(false)}
+    onFocus={()=>autoplay.setFocused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))autoplay.setFocused(false);}}>
     {standalone ? <h1>{t('Dịch vụ & tiện ích', '酒店服务与设施')}</h1> : <h2>{t('Dịch vụ & tiện ích', '酒店服务与设施')}</h2>}
-    {standalone&&<div className="actions">{services.map(([id,vi,zh],i)=><button className="secondary-button" aria-pressed={service===i} onClick={()=>setService(i)} key={id}>{t(vi,zh)}</button>)}</div>}
-    <div className="editorial-stories">{(standalone?[services[service]]:services.slice(0,2)).map(([image, vi, zh, description, translated]) => <article key={image} id={image}>
-      <img src={photo(image)} alt={t(vi, zh)} loading="lazy" width="720" height="480" />
+    {standalone&&<div className="actions"><button type="button" className="secondary-button" aria-label={t('Tiện ích trước','上一项设施')} onClick={()=>moveService(-1)}>←</button>
+      <button type="button" className="secondary-button" aria-label={t('Tiện ích sau','下一项设施')} onClick={()=>moveService(1)}>→</button>
+      {!autoplay.reduced&&<button type="button" className="secondary-button" onClick={()=>autoplay.setPaused(!autoplay.paused)}>
+        {autoplay.paused?t('Tiếp tục','继续播放'):t('Tạm dừng','暂停播放')}</button>}</div>}
+    {standalone&&<div className="actions">{services.map(([id,vi,zh],i)=><button className="secondary-button" aria-pressed={service===i} onClick={()=>{setServiceDirection(undefined);setService(i);}} key={id}>{t(vi,zh)}</button>)}</div>}
+    <div className="editorial-stories" ref={autoplay.region}>{(standalone?[services[service]]:services.slice(0,2)).map(([image, vi, zh, description, translated]) => <article key={standalone?'selected-service':image} id={image}>
+      {standalone ? <PushStage className="service-push" index={service} direction={serviceDirection} onStep={moveService} render={index => <PhotoTreatment src={photo(services[index][0])} alt={t(services[index][1],services[index][2])} caption={t(services[index][1],services[index][2])} eager />} /> :
+        <PhotoTreatment src={photo(image)} alt={t(vi,zh)} caption={t(vi,zh)} />}
       <div className="card-copy"><h3>{t(vi, zh)}</h3><p>{t(description, translated)}</p>
         <Link className="text-link" to={standalone ? '/lien-he' : '/tien-ich'}>
           {standalone ? t('Liên hệ khách sạn', '联系酒店') : t('Xem dịch vụ', '查看酒店服务')} ↗
@@ -238,36 +257,58 @@ function Contact() {
 }
 
 function Home() {
-  const {rooms,pages,covers} = usePublicData();
+  const {rooms,pages,covers,hotel} = usePublicData();
   const hero = pages.find(p=>p.slug==='home');
   const cover = covers['page:home'];
   const { t } = useLanguage();
-  return <>
-    <section className="hero">
-      <img className="hero-image" src={cover?.url ?? photo('hero')} srcSet={cover ? undefined : photo('hero-small') + ' 760w, ' + photo('hero') + ' 1600w'}
-        sizes="100vw" alt={cover ? t(cover.altVi,cover.altZh) : t('Mặt tiền khách sạn Hoa Phủ', '华府酒店外观')} fetchPriority="high" width="1440" height="960" />
+  return <div className="home-editorial">
+    <section className="hero hotel-hero">
+      <HeroSlideshow cover={cover} />
       <div className="wrap hero-inner"><div className="hero-copy">
-        <span className="eyebrow">{t('Khách sạn Hoa Phủ', '华府酒店')}</span>
+        <span className="eyebrow">{t('Hoa Phủ Hotel', '华府酒店')}</span>
         <h1>{hero ? t(hero.title_vi,hero.title_zh) : <><span>{t('Tận hưởng từng', '尽享旅途中的')}</span>{' '}<span>{t('khoảnh khắc.', '每一刻。')}</span></>}</h1>
         <p>{hero ? t(hero.content_vi,hero.content_zh) : t('Chào mừng bạn đến Hoa Phủ Hotel. Khám phá không gian nghỉ ngơi và tiện ích tại khách sạn.', '欢迎入住华府酒店，探索舒适的客房与酒店设施。')}</p>
         <div className="actions"><BookingLink /><Link className="hero-secondary" to="/#phong-nghi">{t('Khám phá phòng nghỉ', '探索客房')} ↓</Link></div>
       </div></div>
     </section>
-    <About /><Location compact /><Services />
-    <section className="wrap section home-rooms editorial-reveal" id="phong-nghi">
+    <About />
+    <section className="wrap section home-amenities">
+      <h2>{t('Tiện ích tại Hoa Phủ', '华府酒店设施')}</h2>
+      <div className="hotel-highlights">
+      {[[BedDouble,t(hotel.roomCount+' phòng nghỉ',hotel.roomCount+' 间客房')],[Utensils,t('Nhà hàng','餐厅')],[Presentation,t('Phòng họp','会议室')],[Car,t('Bãi đỗ xe','停车场')]].map(([Icon,label])=>{
+        const Graphic=Icon as typeof BedDouble;
+        return <div key={String(label)}><Graphic size={26} aria-hidden/><span>{String(label)}</span></div>;
+      })}
+      </div>
+    </section>
+    <section className="hotel-promo" style={{backgroundImage: `linear-gradient(#201b15c9, #201b15e8), url("${photo('lobby')}")`}}>
+      <h2>{t('Không gian phòng nghỉ','住宿空间')}</h2>
+      <div className="wrap promo-stage">
+      <HeroSlideshow banner />
+        <Link className="button promo-link" to="/rooms">{t('Khám phá phòng nghỉ','探索客房')} ↗</Link>
+      </div>
+    </section>
+    <div className="home-room-band"><section className="wrap section home-rooms editorial-reveal" id="phong-nghi">
       <span className="eyebrow">{t('Lưu trú', '住宿')}</span>
         <h2>{t('Phòng nghỉ nổi bật', '精选客房')}</h2>
-        <RoomCards items={featuredIds.flatMap(id=>rooms.filter(room=>room.id===id))} />
+        <RoomCards items={rooms} />
       <Link className="text-link all-rooms" to="/phong-nghi">{t('Xem tất cả 7 loại phòng', '查看全部 7 种房型')} ↗</Link>
     </section>
-    <HotelGallery compact /><News compact />
-    {backend && <Reviews />}
-    <section className="wrap section booking-intro"><h2>{t('Lên kế hoạch lưu trú','安排您的住宿')}</h2><BookingLink /></section>
-    <StaySearch />
-    <section className="wrap section home-contact editorial-reveal">
-      <h2>{t('Liên hệ khách sạn', '联系酒店')}</h2><Address /><QuickContact />
+    </div>
+    <Reviews />
+    <div className="home-news"><News compact /></div>
+    <section className="home-stay" style={{backgroundImage: `linear-gradient(#201b15cc, #201b15e8), url("${photo('lobby')}")`}}>
+      <div className="wrap section home-stay-inner">
+        <div className="home-contact">
+          <h2>{t('Liên hệ khách sạn', '联系酒店')}</h2><Address /><QuickContact />
+        </div>
+        <div className="home-search-panel">
+          <h2>{t('Lên kế hoạch lưu trú','安排您的住宿')}</h2>
+          <StaySearch />
+        </div>
+      </div>
     </section>
-  </>;
+  </div>;
 }
 
 function Missing() {

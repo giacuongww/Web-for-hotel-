@@ -1,3 +1,6 @@
+import { PhotoTreatment } from './photo-treatment';
+import { useImageAutoplay } from './use-image-autoplay';
+import { PushStage } from './push-stage';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BedDouble, UsersRound, X, ZoomIn } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -28,8 +31,16 @@ export function RoomCards({ items, stay, quotes }: { items: Room[]; stay?: Stay;
     const query = stay ? stayQuery(stay) : '';
     const nightly = quotes?.find(quote=>quote.room_type_id===room.id)?.nightly;
     const rate = nightly?.length ? Math.min(...nightly) : room.rates[stay?.meal ?? 0];
-    return <article key={room.id}>
-      <img src={roomPhoto(room)} alt={room.cover ? t(room.cover.altVi,room.cover.altZh) || name : name} loading="lazy" width="720" height="480" />
+    const original = fallbackRooms.find(item => item.id === room.id);
+    const secondary = original ? photo(original.image + (room.id === 'suite-balcony-city-view' ? '-2' : '-1')) : undefined;
+    const coverStyle = secondary ? 'paired' : 'single';
+    return <article key={room.id} className="editorial-room-card">
+      <div className={'room-cover editorial-photo room-cover--' + coverStyle}>
+        <img src={roomPhoto(room)} alt={room.cover ? t(room.cover.altVi,room.cover.altZh) || name : name} loading="lazy" width="720" height="480" />
+        {secondary && <img src={secondary} alt={t('Góc nhìn khác của phòng','客房另一视角') + ' · ' + name}
+          loading="lazy" width="480" height="480" />}
+        <span className="editorial-photo-title" aria-hidden="true">{name}</span>
+      </div>
       <div className="card-copy">
         <h3>{name}</h3><Facts room={room} /><Amenities />
         {t(room.descriptionVi ?? '',room.descriptionZh ?? '') && <p>{t(room.descriptionVi ?? '',room.descriptionZh ?? '')}</p>}
@@ -124,6 +135,7 @@ export function Catalog() {
 function Gallery({ room }: { room: Room }) {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
+  const [direction,setDirection]=useState<number>();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const touchStart=useRef<number|null>(null);
@@ -136,7 +148,8 @@ function Gallery({ room }: { room: Room }) {
     alt:t(item.alt_vi,item.alt_zh)||name,
   }));
   const photos = [{url:roomPhoto(room),alt:room.cover?t(room.cover.altVi,room.cover.altZh)||name:name}, ...managed, ...gallery];
-  const move = (delta: number) => setIndex((current) => (current + delta + photos.length) % photos.length);
+  const move = (delta: number) => {setDirection(delta);setIndex(current => (current + delta + photos.length) % photos.length);};
+  const autoplay = useImageAutoplay(() => move(1), !open && photos.length > 1);
 
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
@@ -149,13 +162,19 @@ function Gallery({ room }: { room: Room }) {
     <button type="button" className="secondary-button icon-button" aria-label={t('Ảnh sau', '下一张')} onClick={() => move(1)}><ArrowRight size={20} /></button>
   </>;
 
-  return <div className="gallery">
+  return <div className="gallery" onMouseEnter={()=>autoplay.setHovered(true)} onMouseLeave={()=>autoplay.setHovered(false)}
+    onFocus={()=>autoplay.setFocused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))autoplay.setFocused(false);}}>
+    <div ref={autoplay.region}>
     <button className="gallery-main" onClick={() => setOpen(true)} aria-label={t('Phóng to ảnh', '放大图片')}>
-      <img src={photos[index].url} alt={photos[index].alt + ' · ' + (index + 1)} width="1050" height="700" />
+      <PushStage className="room-push" index={index} direction={direction} render={i=><PhotoTreatment src={photos[i].url} alt={photos[i].alt + ' · ' + (i+1)} eager />} />
       <ZoomIn aria-hidden />
     </button>
-    <div className="gallery-controls">{controls}</div>
-    <div className="thumbnails">{photos.map((image, i) => <button type="button" key={image.url} onClick={() => setIndex(i)}
+    <div className="gallery-controls">{controls}
+      {!autoplay.reduced&&photos.length>1&&<button className="secondary-button" type="button" onClick={()=>autoplay.setPaused(!autoplay.paused)}>
+        {autoplay.paused?t('Tiếp tục','继续播放'):t('Tạm dừng','暂停播放')}
+      </button>}</div>
+    </div>
+    <div className="thumbnails">{photos.map((image, i) => <button type="button" key={image.url} onClick={() => {setDirection(undefined);setIndex(i);}}
       aria-pressed={i === index} aria-label={t('Ảnh', '图片') + ' ' + (i + 1)}>
       <img src={image.url} loading="lazy" alt="" width="105" height="70" />
     </button>)}</div>
@@ -165,9 +184,12 @@ function Gallery({ room }: { room: Room }) {
     }}>
       {open && <>
         <button className="secondary-button icon-button close-gallery" onClick={() => setOpen(false)} aria-label={t('Đóng', '关闭')}><X size={20} /></button>
-        <img src={photos[index].url} alt={photos[index].alt + ' · ' + (index + 1)}
+        <div className="room-lightbox-frame"
           onTouchStart={event=>{touchStart.current=event.touches[0].clientX;}}
-          onTouchEnd={event=>{if(touchStart.current===null)return;const delta=event.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(delta)>40)move(delta<0?1:-1);}} />
+          onTouchCancel={()=>{touchStart.current=null;}}
+          onTouchEnd={event=>{if(touchStart.current===null)return;const delta=event.changedTouches[0].clientX-touchStart.current;touchStart.current=null;if(Math.abs(delta)>40)move(delta<0?1:-1);}}>
+          <PushStage className="lightbox-push" index={index} direction={direction} render={i=><img src={photos[i].url} alt={photos[i].alt} />} />
+        </div>
         <div className="gallery-controls">{controls}</div>
       </>}
     </dialog>
